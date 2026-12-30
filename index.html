@@ -51,6 +51,18 @@
 
   <main class="max-w-xl mx-auto px-4 pt-4">
     <section id="view-techs" class="space-y-4">
+      <div class="bg-slate-900 rounded-3xl border border-slate-800 p-4 shadow-lg space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold text-amber-400 tracking-wide">우리 집 도면</span>
+            <h2 class="text-lg font-extrabold text-white mt-0.5 leading-snug">어디가 고장 났나요?</h2>
+            <p class="text-xs text-slate-400 mt-0.5">공간을 누르면 알맞은 기사님만 골라 보여드려요.</p>
+          </div>
+          <button id="room-reset-btn" type="button" onclick="selectRoom('all')" class="hidden px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 shrink-0">
+            전체 보기
+          </button>
+        </div>
+
         <div class="grid grid-cols-4 gap-1.5">
           <button type="button" onclick="selectRoom('bath')" data-room="bath" class="room-btn px-2 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-amber-400 text-center transition active:scale-[0.97]">
             <span class="text-base block leading-none" aria-hidden="true">🚿</span>
