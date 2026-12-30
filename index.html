@@ -119,7 +119,14 @@
 
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold text-white">추천 기사님</h2>
-        <span id="tech-count" class="text-xs font-bold text-amber-400">0명</span>
+        <div class="flex items-center gap-2">
+          <select id="tech-sort" onchange="setTechSort(this.value)" class="rounded-xl bg-slate-900 border border-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-200 focus:outline-none focus:border-amber-400">
+            <option value="rating">평점순</option>
+            <option value="reviews">리뷰많은순</option>
+            <option value="fee">출장비낮은순</option>
+          </select>
+          <span id="tech-count" class="text-xs font-bold text-amber-400">0명</span>
+        </div>
       </div>
       <div id="tech-list" class="space-y-3"></div>
     </section>
@@ -284,24 +291,52 @@
     <div class="bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <p class="text-[11px] font-extrabold text-amber-400">출동 전 사전 상담 모드</p>
-          <h3 id="consult-tech-title" class="text-base font-extrabold text-white mt-0.5">김철수 기사님 상담</h3>
-          <p id="consult-tech-sub" class="text-[11px] text-slate-400">사진·증상을 미리 공유해 불필요한 출장비를 줄여보세요.</p>
+          <p class="text-[11px] font-extrabold text-amber-400">출동 전 사전 상담</p>
+          <h3 id="consult-tech-title" class="text-base font-extrabold text-white mt-0.5">김철수 기사님 · 출동 전 상담</h3>
+          <p id="consult-tech-sub" class="text-xs text-slate-400 mt-0.5">배관 · 주엽동·대화동 · 기본 출장 30,000원</p>
         </div>
         <button type="button" onclick="closeConsultModal()" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">닫기</button>
       </div>
 
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" onclick="fillConsultQuick('지금 물이 조금씩 새는데 메인 밸브를 잠가둘까요?')" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 shrink-0">밸브 잠금 문의</button>
-        <button type="button" onclick="fillConsultQuick('차단기가 내려갔는데 다시 올려도 되나요?')" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 shrink-0">차단기 확인</button>
-        <button type="button" onclick="fillConsultQuick('출동 전 대략적인 부품비 범위가 궁금해요.')" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 shrink-0">예상 부품비</button>
+        <button type="button" onclick="fillConsultQuick('밸브를 잠가야 하나요?')" class="px-2.5 py-1 rounded-full bg-slate-800 text-[11px] font-bold text-amber-300 shrink-0">밸브 잠금 여부</button>
+        <button type="button" onclick="fillConsultQuick('부품 교체 시 추가 비용이 얼마쯤 나오나요?')" class="px-2.5 py-1 rounded-full bg-slate-800 text-[11px] font-bold text-amber-300 shrink-0">예상 부품비</button>
+        <button type="button" onclick="fillConsultQuick('오늘 저녁 7시 이후 방문 가능할까요?')" class="px-2.5 py-1 rounded-full bg-slate-800 text-[11px] font-bold text-amber-300 shrink-0">방문 시간 조율</button>
       </div>
 
-      <div id="consult-messages" class="max-h-56 overflow-y-auto space-y-2 rounded-2xl bg-slate-950 border border-slate-800 p-3"></div>
+      <div id="consult-messages" class="max-h-48 overflow-y-auto space-y-2 rounded-2xl bg-slate-950 border border-slate-800 p-3"></div>
 
       <form onsubmit="sendConsultMessage(event)" class="flex gap-2">
-        <input id="consult-input" type="text" required placeholder="증상이나 궁금한 점을 입력하세요..." class="flex-1 rounded-xl border border-slate-700 bg-slate-950 text-white px-3.5 py-2.5 text-xs placeholder:text-slate-500" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">전송</button>
+        <input id="consult-input" type="text" placeholder="출동 전 궁금한 점을 입력하세요..." class="flex-1 rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs placeholder:text-slate-500" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">전송</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 기사님 평점·리뷰 모달 -->
+  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-extrabold text-amber-400">동네 검증 평점 · 리뷰</p>
+          <h3 id="review-tech-title" class="text-base font-extrabold text-white mt-0.5">김철수 기사님</h3>
+          <p id="review-tech-summary" class="text-xs text-amber-300 font-bold mt-0.5">★ 4.9 · 리뷰 128개</p>
+        </div>
+        <button type="button" onclick="closeReviewModal()" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">닫기</button>
+      </div>
+
+      <div id="review-list" class="max-h-48 overflow-y-auto space-y-2 rounded-2xl bg-slate-950 border border-slate-800 p-3"></div>
+
+      <form onsubmit="submitTechReview(event)" class="space-y-2">
+        <div class="flex gap-2">
+          <select id="review-score" class="rounded-xl border border-slate-700 bg-slate-950 text-amber-300 font-extrabold px-2.5 py-2 text-xs">
+            <option value="5">★★★★★ 5.0</option>
+            <option value="4">★★★★☆ 4.0</option>
+            <option value="3">★★★☆☆ 3.0</option>
+          </select>
+          <input id="review-text" type="text" required placeholder="방문 시간, 설명 친절도, 마감 만족도를 남겨주세요" class="flex-1 rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs placeholder:text-slate-500" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">리뷰 등록하고 평점 반영</button>
       </form>
     </div>
   </div>
@@ -323,19 +358,49 @@
     </div>
   </div>
 
+  <!-- 리뷰 보기 / 별점 남기기 모달 -->
+  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-extrabold text-amber-400">기사님 별점 · 후기</p>
+          <h3 id="review-tech-title" class="text-base font-extrabold text-white mt-0.5">김철수 기사님</h3>
+          <p id="review-tech-summary" class="text-xs text-amber-300 font-bold mt-0.5">★ 4.9 (128)</p>
+        </div>
+        <button type="button" onclick="closeReviewModal()" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">닫기</button>
+      </div>
+
+      <div id="review-list" class="max-h-48 overflow-y-auto space-y-2 rounded-2xl bg-slate-950 border border-slate-800 p-3"></div>
+
+      <form onsubmit="submitReview(event)" class="space-y-2.5 pt-1">
+        <div class="grid grid-cols-3 gap-2">
+          <select id="review-score" class="rounded-xl border border-slate-700 bg-slate-950 text-white px-2.5 py-2 text-xs font-bold">
+            <option value="5">★★★★★ 5.0</option>
+            <option value="4">★★★★☆ 4.0</option>
+            <option value="3">★★★☆☆ 3.0</option>
+          </select>
+          <input id="review-comment" type="text" required placeholder="한줄 후기를 남겨주세요..." class="col-span-2 rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs placeholder:text-slate-500" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
+          리뷰 등록하기
+        </button>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-amber-500 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <script>
     const STORAGE_KEY = 'suri_suri_app_v2';
     const DEFAULT_TECHS = [
-      { id: 't1', name: '김철수', category: '배관', area: '주엽동·대화동', years: 15, fee: 30000, rating: 4.9, reviews: 128, intro: '누수 탐지·세면대·하수구 막힘 전문' },
-      { id: 't2', name: '이영희', category: '전기', area: '풍산동·백석동', years: 12, fee: 35000, rating: 4.8, reviews: 94, intro: '분전반·접지 공사·차단기·LED 교체' },
-      { id: 't3', name: '박민수', category: '도어락/열쇠', area: '일산서구 전지역', years: 10, fee: 40000, rating: 4.9, reviews: 76, intro: '디지털 도어락·방화문 가스켓·문짝 조정' },
-      { id: 't4', name: '정현우', category: '난방/분배기', area: '마두동·장항동', years: 14, fee: 35000, rating: 4.9, reviews: 112, intro: '난방 분배기·구동벨브·배관 세척 전문' },
-      { id: 't5', name: '최지은', category: '샷시/창호', area: '탄현동·중산동', years: 8, fee: 30000, rating: 4.7, reviews: 53, intro: '외풍 차단·롤러 교체·방충망·실리콘 시공' },
-      { id: 't6', name: '한도윤', category: '결로/단열', area: '일산동구·서구', years: 11, fee: 40000, rating: 4.9, reviews: 67, intro: '북향 방 결로·곰팡이 제거·단열 보강' },
-      { id: 't7', name: '오상훈', category: '욕실/방수', area: '강선마을·후곡마을', years: 16, fee: 45000, rating: 4.8, reviews: 89, intro: '타일 들뜸 보수·줄눈·아랫집 누수 방수' },
-      { id: 't8', name: '윤서연', category: '탄성코트/베란다', area: '일산 전지역', years: 9, fee: 35000, rating: 4.8, reviews: 44, intro: '베란다 탄성코트·건조대·싱크대 하부장 보수' }
+      { id: 't1', name: '김철수', category: '배관', area: '주엽동·대화동', years: 15, fee: 30000, rating: 4.9, reviews: 128, topReview: '밸브 잠금부터 사진 설명까지 깔끔했어요.', reviewItems: [{ author: '강선마을 3단지', score: 5, text: '밸브 잠금부터 사진 설명까지 깔끔했어요.' }] },
+      { id: 't2', name: '이영희', category: '전기', area: '풍산동·백석동', years: 12, fee: 35000, rating: 4.8, reviews: 94, topReview: '차단기 원인 정확히 짚고 접지까지 확인해 줌.', reviewItems: [{ author: '백석동 주민', score: 5, text: '차단기 원인 정확히 짚고 접지까지 확인해 줌.' }] },
+      { id: 't3', name: '박민수', category: '도어락/열쇠', area: '일산서구 전지역', years: 10, fee: 40000, rating: 4.9, reviews: 76, topReview: '현관문 처짐 잡으니 바람소리가 뚝 끊겼어요.', reviewItems: [{ author: '대화마을', score: 5, text: '현관문 처짐 잡으니 바람소리가 뚝 끊겼어요.' }] },
+      { id: 't4', name: '정현우', category: '난방/분배기', area: '마두동·장항동', years: 14, fee: 35000, rating: 4.9, reviews: 112, topReview: '구동벨브 교체 후 방 온도 편차가 사라졌어요.', reviewItems: [{ author: '마두동 이웃', score: 5, text: '구동벨브 교체 후 방 온도 편차가 사라졌어요.' }] },
+      { id: 't5', name: '최지은', category: '샷시/창호', area: '탄현동·중산동', years: 8, fee: 30000, rating: 4.7, reviews: 53, topReview: '롤러 교체하고 실리콘 마감이 아주 반듯해요.', reviewItems: [{ author: '탄현마을', score: 5, text: '롤러 교체하고 실리콘 마감이 아주 반듯해요.' }] },
+      { id: 't6', name: '한도윤', category: '결로/단열', area: '일산동구·서구', years: 11, fee: 40000, rating: 4.9, reviews: 67, topReview: '곰팡이 제거 전후 비교를 꼼꼼히 설명해 줬어요.', reviewItems: [{ author: '후곡마을', score: 5, text: '곰팡이 제거 전후 비교를 꼼꼼히 설명해 줬어요.' }] },
+      { id: 't7', name: '오상훈', category: '욕실/방수', area: '강선마을·후곡마을', years: 16, fee: 45000, rating: 4.8, reviews: 89, topReview: '줄눈·방수 꼼꼼하고 뒷정리까지 완벽합니다.', reviewItems: [{ author: '강선마을', score: 5, text: '줄눈·방수 꼼꼼하고 뒷정리까지 완벽합니다.' }] },
+      { id: 't8', name: '윤서연', category: '탄성코트/베란다', area: '일산 전지역', years: 9, fee: 35000, rating: 4.8, reviews: 44, topReview: '베란다 톤이 확 살아났고 냄새도 금방 빠졌어요.', reviewItems: [{ author: '일산서구 주민', score: 5, text: '베란다 톤이 확 살아났고 냄새도 금방 빠졌어요.' }] }
     ];
     const DEFAULT_REQUESTS = [
       { id: 'r1', category: '배관', area: '주엽동 강선마을', title: '싱크대 배수구 역류 및 냄새', desc: '저녁 설거지 때 물이 천천히 빠져요.', status: '견적 접수중', quotes: 2 },
@@ -370,13 +435,40 @@
     let selectedRoom = 'all';
     let techFilter = '전체';
     let techSearch = '';
+    let techSort = 'rating';
+    let activeReviewTechId = null;
     let reqFilter = '전체';
     let pendingLoginRole = 'customer';
     let consultTech = DEFAULT_TECHS[0];
     let consultThread = [
       { from: 'tech', text: '안녕하세요! 출동 전에 증상이나 밸브 잠금 여부를 알려주시면 준비해서 갈게요.' }
     ];
+    let reviewsByTech = {
+      t1: [
+        { author: '강선마을 주민', score: 5, text: '누수 지점을 금방 찾고 깔끔하게 마감해 주셨어요.' },
+        { author: '대화동 입주민', score: 5, text: '출장비 안내가 명확해서 믿고 불렀습니다.' }
+      ]
+    };
     let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            techs: Array.isArray(parsed.techs) && parsed.techs.length ? parsed.techs : DEFAULT_TECHS,
+            requests: Array.isArray(parsed.requests) ? parsed.requests : DEFAULT_REQUESTS,
+            posts: Array.isArray(parsed.posts) && parsed.posts.length ? parsed.posts : DEFAULT_POSTS,
+            user: parsed.user || null
+          };
+        }
+      } catch (e) {}
+      return { techs: DEFAULT_TECHS, requests: DEFAULT_REQUESTS, posts: DEFAULT_POSTS, user: null };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
 
     function goHome() {
       selectedRoom = 'all';
@@ -447,24 +539,60 @@
       renderRoomUI();
       renderTechs();
     }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            techs: parsed.techs || DEFAULT_TECHS,
-            requests: parsed.requests || DEFAULT_REQUESTS,
-            posts: parsed.posts || DEFAULT_POSTS,
-            user: parsed.user || null
-          };
-        }
-      } catch (e) {}
-      return { techs: DEFAULT_TECHS, requests: DEFAULT_REQUESTS, posts: DEFAULT_POSTS, user: null };
+    function setTechSort(sort) {
+      techSort = sort || 'rating';
+      renderTechs();
     }
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+
+    function openReviewModal(techId) {
+      const tech = state.techs.find((t) => t.id === techId);
+      if (!tech) return;
+      activeReviewTechId = tech.id;
+      document.getElementById('review-tech-title').textContent = `${tech.name} 기사님 · ${tech.category}`;
+      document.getElementById('review-tech-summary').textContent = `★ ${Number(tech.rating).toFixed(1)} · 리뷰 ${tech.reviews}개`;
+      renderReviewList(tech);
+      document.getElementById('review-modal').classList.remove('hidden');
+    }
+    function closeReviewModal() {
+      activeReviewTechId = null;
+      document.getElementById('review-modal').classList.add('hidden');
+    }
+    function renderReviewList(tech) {
+      const target = tech || state.techs.find((t) => t.id === activeReviewTechId);
+      const items = (target?.reviewItems && target.reviewItems.length)
+        ? target.reviewItems
+        : (reviewsByTech[activeReviewTechId] || [{ author: '동네 고객', score: 5, text: target?.topReview || '친절하고 깔끔하게 수리해 주셨어요.' }]);
+      document.getElementById('review-list').innerHTML = items.map((r) => `
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-extrabold text-amber-400">${'★'.repeat(r.score || 5)} ${Number(r.score || 5).toFixed(1)}</span>
+            <span class="text-slate-400">${r.author || '이웃'}</span>
+          </div>
+          <p class="text-xs text-slate-200">${r.text}</p>
+        </div>
+      `).join('');
+    }
+    function submitTechReview(e) {
+      e.preventDefault();
+      const tech = state.techs.find((t) => t.id === activeReviewTechId);
+      if (!tech) return;
+      const score = Number(document.getElementById('review-score').value) || 5;
+      const text = document.getElementById('review-text').value.trim();
+      if (!text) return;
+      const prevCount = Number(tech.reviews) || 0;
+      const nextCount = prevCount + 1;
+      const nextAvg = ((Number(tech.rating) || 4.8) * prevCount + score) / nextCount;
+      tech.reviews = nextCount;
+      tech.rating = Math.round(nextAvg * 10) / 10;
+      tech.topReview = text;
+      tech.reviewItems = [{ author: state.user?.name || '동네 고객', score, text }, ...(tech.reviewItems || [])];
+      reviewsByTech[tech.id] = tech.reviewItems;
+      saveState();
+      e.target.reset();
+      document.getElementById('review-tech-summary').textContent = `★ ${tech.rating.toFixed(1)} · 리뷰 ${tech.reviews}개`;
+      renderReviewList(tech);
+      renderTechs();
+      showToast('리뷰가 등록되고 평점이 반영됐어요.');
     }
 
     function switchCommunitySubtab(sub) {
@@ -572,6 +700,10 @@
         if (techFilter !== '전체' && t.category !== techFilter) return false;
         if (techSearch && !`${t.name} ${t.category} ${t.area} ${t.intro}`.toLowerCase().includes(techSearch)) return false;
         return true;
+      }).sort((a, b) => {
+        if (techSort === 'reviews') return (b.reviews || 0) - (a.reviews || 0);
+        if (techSort === 'fee') return (a.fee || 0) - (b.fee || 0);
+        return (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0);
       });
       document.getElementById('tech-count').textContent = `${list.length}명`;
 
@@ -581,20 +713,30 @@
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-sm font-extrabold text-white">${t.name}</span>
               <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">${t.category}</span>
-              <span class="text-xs font-extrabold text-amber-400">★ ${t.rating} (${t.reviews})</span>
+              <button type="button" onclick="openReviewModal('${t.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[11px] font-extrabold hover:bg-amber-400 transition">
+                <span>★ ${Number(t.rating).toFixed(1)}</span>
+                <span class="opacity-80">(${t.reviews})</span>
+              </button>
             </div>
-            <p class="text-xs text-slate-300 mt-1">${t.intro}</p>
-            <p class="text-[11px] text-slate-500 mt-1">${t.area} · 경력 ${t.years}년</p>
+            <p class="text-xs text-slate-300 mt-1">${t.intro || ''}</p>
+            <p class="text-[11px] text-amber-200/80 mt-1 truncate">“${t.topReview || '방문 시간·마감이 깔끔해요.'}”</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${t.area} · 경력 ${t.years}년</p>
           </div>
           <div class="text-right shrink-0">
             <p class="text-xs font-extrabold text-white">출장 ${t.fee.toLocaleString()}원</p>
             <div class="mt-2 flex flex-col gap-1.5">
               <button type="button" onclick="quickRequest('${t.category}', '${t.name}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">견적 요청</button>
-              <button type="button" onclick='openConsultModal(${JSON.stringify(t)})' class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold">사전 상담</button>
+              <button type="button" onclick="openConsultModalById('${t.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold">사전 상담</button>
+              <button type="button" onclick="openReviewModal('${t.id}')" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold">리뷰 보기</button>
             </div>
           </div>
         </div>
       `).join('') : '<div class="bg-slate-900 rounded-3xl border border-slate-800 p-6 text-center text-xs text-slate-400">조건에 맞는 기사님이 없어요.</div>';
+    }
+
+    function openConsultModalById(techId) {
+      const tech = state.techs.find((t) => t.id === techId) || state.techs[0];
+      openConsultModal(tech);
     }
 
     function quickRequest(cat, name) {
