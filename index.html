@@ -29,7 +29,7 @@
 <body class="bg-[#0b1120] text-slate-100 min-h-screen pb-24">
   <header class="sticky top-0 z-30 bg-[#0b1120]/90 backdrop-blur border-b border-slate-800">
     <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
+      <button type="button" onclick="goHome()" class="flex items-center gap-2.5 min-w-0 text-left rounded-2xl py-1 pr-2 hover:bg-slate-900/80 active:scale-[0.98] transition" aria-label="수리수리 메인으로 이동">
         <svg class="w-9 h-9 shrink-0 rounded-xl border border-amber-500/40 shadow-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="수리수리 로고">
           <rect width="64" height="64" rx="16" fill="#111827" />
           <circle cx="32" cy="32" r="21" stroke="#f59e0b" stroke-width="3.5" />
@@ -41,7 +41,7 @@
           <h1 class="text-base font-extrabold tracking-tight text-white">수리수리</h1>
           <p class="text-[11px] text-slate-400 truncate">우리동네 집수리 매칭</p>
         </div>
-      </div>
+      </button>
 
       <span id="header-role-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
         고객 모드
@@ -320,11 +320,16 @@
       });
     }
 
-    function selectRoom(room) {
-      selectedRoom = room;
+    function goHome() {
+      selectedRoom = 'all';
       techFilter = '전체';
+      techSearch = '';
+      const searchInput = document.getElementById('tech-search');
+      if (searchInput) searchInput.value = '';
       renderRoomUI();
       renderTechs();
+      switchTab('techs');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function requestFromRoom() {
