@@ -378,6 +378,76 @@
     ];
     let toastTimer = null;
 
+    function goHome() {
+      selectedRoom = 'all';
+      techFilter = '전체';
+      techSearch = '';
+      const searchEl = document.getElementById('tech-search');
+      if (searchEl) searchEl.value = '';
+      switchTab('techs');
+      renderRoomUI();
+      renderTechs();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['techs', 'requests', 'form', 'settings'].forEach((id) => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const on = btn.dataset.tab === tab;
+        btn.className = `nav-btn py-2 rounded-2xl text-xs ${on ? 'font-extrabold text-amber-400 bg-amber-500/10' : 'font-bold text-slate-400'}`;
+      });
+    }
+
+    function selectRoom(room) {
+      selectedRoom = room;
+      techFilter = '전체';
+      renderRoomUI();
+      renderTechs();
+    }
+
+    function requestFromRoom() {
+      if (selectedRoom !== 'all' && ROOM_MAP[selectedRoom]) {
+        document.getElementById('req-category').value = ROOM_MAP[selectedRoom].cat;
+      }
+      switchTab('form');
+    }
+
+    function renderRoomUI() {
+      document.querySelectorAll('.room-btn').forEach((btn) => {
+        const on = btn.dataset.room === selectedRoom;
+        btn.classList.toggle('ring-2', on);
+        btn.classList.toggle('ring-amber-400', on);
+      });
+      const resetBtn = document.getElementById('room-reset-btn');
+      const info = ROOM_MAP[selectedRoom];
+      if (!info) {
+        document.getElementById('room-title').textContent = '공간 선택 안내';
+        document.getElementById('room-desc').textContent = '도면에서 공간을 선택하면 추천 출장비가 표시돼요.';
+        document.getElementById('room-price').textContent = '기본 출장비 · 경력 비교 가능';
+        if (resetBtn) resetBtn.classList.add('hidden');
+        return;
+      }
+      document.getElementById('room-title').textContent = info.title;
+      document.getElementById('room-desc').textContent = info.desc;
+      document.getElementById('room-price').textContent = info.price;
+      if (resetBtn) resetBtn.classList.remove('hidden');
+    }
+
+    function setTechSearch(v) {
+      techSearch = String(v || '').trim().toLowerCase();
+      renderTechs();
+    }
+
+    function setTechFilter(cat) {
+      techFilter = cat;
+      if (cat === '전체') selectedRoom = 'all';
+      renderRoomUI();
+      renderTechs();
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
