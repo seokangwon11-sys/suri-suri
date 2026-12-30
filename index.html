@@ -343,11 +343,6 @@
       document.getElementById('room-price').textContent = info.price;
       if (resetBtn) resetBtn.classList.remove('hidden');
     }
-      document.getElementById('room-title').textContent = info.title;
-      document.getElementById('room-desc').textContent = info.desc;
-      document.getElementById('room-price').textContent = info.price;
-      resetBtn.classList.remove('hidden');
-    }
 
     function setTechSearch(v) {
       techSearch = String(v || '').trim().toLowerCase();
