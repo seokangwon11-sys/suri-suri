@@ -2,549 +2,885 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>수리수리 - 우리동네 집수리 매칭</title>
-  <meta name="description" content="우리 집 도면으로 고장 난 곳을 고르고 동네 기사님 견적을 비교하는 수리수리 앱" />
-  <meta name="theme-color" content="#2563eb" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="수리수리" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <!-- 파비콘 / iOS 홈 화면 아이콘 (SVG data URI) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='64' y2='64' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='21' stroke='white' stroke-width='3.5' fill='none'/%3E%3Cpath d='M32 18V23.5M20 29.5C25.5 28 29.5 25.5 32 22.5C34.5 25.5 38.5 28 44 29.5' stroke='white' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M19 36.5H34.5M32 36.5V48' stroke='white' stroke-width='4.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M34.5 36.5L41.5 33.5C43.5 32.7 45.8 33.9 46.2 36C46.5 37.8 45.2 39.5 43.3 39.8L38 40.5' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ccircle cx='32' cy='32' r='21' stroke='white' stroke-width='3.5' fill='none'/%3E%3Cpath d='M32 18V23.5M20 29.5C25.5 28 29.5 25.5 32 22.5C34.5 25.5 38.5 28 44 29.5' stroke='white' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M19 36.5H34.5M32 36.5V48' stroke='white' stroke-width='4.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M34.5 36.5L41.5 33.5C43.5 32.7 45.8 33.9 46.2 36C46.5 37.8 45.2 39.5 43.3 39.8L38 40.5' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
-  <!-- 단일 파일 내장 PWA Manifest -->
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EC%88%98%EB%A6%AC%EC%88%98%EB%A6%AC%20-%20%EC%9A%B0%EB%A6%AC%EB%8F%99%EB%84%A4%20%EC%A7%91%EC%88%98%EB%A6%AC%20%EB%A7%A4%EC%B9%AD%22%2C%22short_name%22%3A%22%EC%88%98%EB%A6%AC%EC%88%98%EB%A6%AC%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%2F%22%2C%22background_color%22%3A%22%23f4f7fb%22%2C%22theme_color%22%3A%22%232563eb%22%7D" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수리수리 - 1인 집수리 기술자 매칭</title>
+  <!-- Load Tailwind CSS for responsive mobile-first layout -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter + Korean-friendly typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #eff6ff;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #bfdbfe;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+    }
     body {
       font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
       -webkit-tap-highlight-color: transparent;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-[#f4f7fb] text-slate-900 min-h-screen pb-24">
-  <!-- 상단 헤더 -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
-    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <!-- 합의한 앱 로고: 파란 라운드 스퀘어 + 원형 + '수' + 스패너 -->
-        <svg class="w-9 h-9 shrink-0 rounded-xl shadow-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="수리수리 로고">
-          <defs>
-            <linearGradient id="suriGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#2563eb" />
-              <stop offset="100%" stop-color="#1d4ed8" />
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="16" fill="url(#suriGrad)" />
-          <circle cx="32" cy="32" r="21" stroke="white" stroke-width="3.5" />
-          <path d="M32 18V23.5M20 29.5C25.5 28 29.5 25.5 32 22.5C34.5 25.5 38.5 28 44 29.5" stroke="white" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M19 36.5H34.5M32 36.5V48" stroke="white" stroke-width="4.2" stroke-linecap="round" />
-          <path d="M34.5 36.5L41.5 33.5C43.5 32.7 45.8 33.9 46.2 36C46.5 37.8 45.2 39.5 43.3 39.8L38 40.5" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <div class="leading-tight truncate">
-          <h1 class="text-base font-extrabold tracking-tight text-slate-900">수리수리</h1>
-          <p class="text-[11px] text-slate-500 truncate">우리동네 집수리 매칭</p>
+<body class="min-h-screen pb-24">
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-blue-200">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-blue-700 text-white text-sm font-extrabold shadow-sm shadow-blue-200">수</span>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900">
+            수리<span class="text-blue-700">수리</span>
+          </h1>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
+            무료 MVP
+          </span>
         </div>
+        <p class="text-xs text-slate-500 mt-0.5">우리 동네 1인 배관·전기·설비 바로 매칭</p>
       </div>
-
-      <span id="header-role-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
-        고객 모드
-      </span>
+      <button
+        type="button"
+        onclick="openResetModal()"
+        class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-[0.98] text-xs font-bold text-blue-900 transition"
+      >
+        초기화
+      </button>
     </div>
   </header>
 
-  <!-- 메인 콘텐츠 -->
+  <!-- Inline Toast / Message Box (no alert()) -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] rounded-2xl bg-blue-950 text-white text-xs font-semibold px-4 py-3 shadow-lg text-center"></div>
+
+  <!-- Main Content -->
   <main class="max-w-xl mx-auto px-4 pt-4">
-    <!-- 탭 1: 기사님 찾기 (홈 + 집 도면형) -->
-    <section id="view-techs" class="space-y-4">
-      <!-- 인터랙티브 집 도면 -->
-      <div class="bg-white rounded-3xl border border-blue-100 p-4 shadow-sm space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span class="text-[11px] font-extrabold text-blue-700 tracking-wide">우리 집 도면</span>
-            <h2 class="text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">어디가 고장 났나요?</h2>
-            <p class="text-xs text-slate-500 mt-0.5">공간을 누르면 알맞은 기사님만 골라 보여드려요.</p>
-          </div>
-          <button id="room-reset-btn" type="button" onclick="selectRoom('all')" class="hidden px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 shrink-0">
-            전체 보기
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="selectRoom('bath')" data-room="bath" class="room-btn p-3.5 rounded-2xl bg-sky-50/80 border-2 border-sky-200 hover:border-blue-600 text-left transition active:scale-[0.98]">
-            <span class="text-xl" aria-hidden="true">🚿</span>
-            <p class="text-sm font-extrabold text-slate-900 mt-1.5">욕실 · 화장실</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">타일·방수 · 누수 · 변기</p>
-          </button>
-          <button type="button" onclick="selectRoom('kitchen')" data-room="kitchen" class="room-btn p-3.5 rounded-2xl bg-amber-50/80 border-2 border-amber-200 hover:border-blue-600 text-left transition active:scale-[0.98]">
-            <span class="text-xl" aria-hidden="true">🍳</span>
-            <p class="text-sm font-extrabold text-slate-900 mt-1.5">주방 · 싱크대</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">하부장 · 난방분배기 · 수전</p>
-          </button>
-          <button type="button" onclick="selectRoom('living')" data-room="living" class="room-btn p-3.5 rounded-2xl bg-indigo-50/80 border-2 border-indigo-200 hover:border-blue-600 text-left transition active:scale-[0.98]">
-            <span class="text-xl" aria-hidden="true">🛋️</span>
-            <p class="text-sm font-extrabold text-slate-900 mt-1.5">거실 · 방</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">결로·곰팡이 · 분전반·접지</p>
-          </button>
-          <button type="button" onclick="selectRoom('door')" data-room="door" class="room-btn p-3.5 rounded-2xl bg-emerald-50/80 border-2 border-emerald-200 hover:border-blue-600 text-left transition active:scale-[0.98]">
-            <span class="text-xl" aria-hidden="true">🚪</span>
-            <p class="text-sm font-extrabold text-slate-900 mt-1.5">현관 · 베란다</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">샷시·창호 · 탄성코트 · 문짝</p>
-          </button>
-        </div>
-
-        <div class="rounded-2xl bg-slate-900 text-white p-3.5 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p id="room-title" class="text-[11px] font-extrabold text-blue-300">공간 선택 안내</p>
-            <p id="room-desc" class="text-xs font-bold mt-0.5 truncate">도면에서 공간을 선택하면 추천 출장비가 표시돼요.</p>
-            <p id="room-price" class="text-[11px] text-slate-300 mt-0.5">기본 출장비 · 경력 비교 가능</p>
-          </div>
-          <button type="button" onclick="requestFromRoom()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold shrink-0">
-            부르기
-          </button>
-        </div>
-      </div>
-
-      <!-- 검색 -->
-      <div class="relative">
-        <input id="tech-search" type="search" oninput="setTechSearch(this.value)" placeholder="기사님 이름, 증상, 동네 검색 (예: 누수, 주엽동)" class="w-full rounded-2xl bg-white border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      </div>
-
-      <!-- 빠른 카테고리 그리드 -->
-      <div id="quick-categories" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
-
-      <!-- 필터 칩 -->
-      <div id="tech-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-      <!-- 기사님 목록 -->
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-extrabold text-slate-900">추천 기사님</h2>
-        <span id="tech-count" class="text-xs font-bold text-slate-500">0명</span>
-      </div>
+    <!-- Tab 1: 기사님 찾기 -->
+    <section id="view-techs" class="space-y-3">
+      <div id="tech-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       <div id="tech-list" class="space-y-3"></div>
     </section>
 
-    <!-- 탭 2: 수리 요청 -->
+    <!-- Tab 2: 수리 요청 -->
     <section id="view-requests" class="hidden space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-extrabold text-slate-900">수리 요청 내역</h2>
-        <div id="req-filters" class="flex gap-1.5"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onclick="switchTab('form')"
+          class="py-3 px-4 rounded-2xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white text-sm font-bold shadow-sm shadow-blue-200 transition"
+        >
+          + 새 수리 요청
+        </button>
+        <button
+          type="button"
+          onclick="exportRequestsCsv()"
+          class="py-3 px-4 rounded-2xl bg-white hover:bg-blue-50 active:scale-[0.99] text-blue-900 border border-blue-200 text-sm font-bold transition"
+        >
+          CSV 내보내기
+        </button>
       </div>
-      <div id="request-list" class="space-y-3"></div>
+      <div id="req-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="req-list" class="space-y-3"></div>
     </section>
 
-    <!-- 탭 3: 요청 쓰기 -->
+    <!-- Tab 3: 요청 쓰기 -->
     <section id="view-form" class="hidden">
-      <form onsubmit="submitRequest(event)" class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-4">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">수리 요청 쓰기</h2>
-          <p class="text-xs text-slate-500 mt-0.5">증상을 남기면 동네 기사님들이 견적을 보내드려요.</p>
+      <div class="bg-white rounded-3xl border border-blue-100 p-5 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-base font-extrabold text-slate-900">수리 요청 접수</h2>
+          <p class="text-xs text-slate-500 mt-1">입력한 내용은 이 기기 브라우저에 자동 저장됩니다.</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <form id="request-form" onsubmit="handleCreateRequest(event)" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">분야</label>
-            <select id="req-category" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
-              <option value="배관">배관</option>
-              <option value="전기">전기</option>
-              <option value="설비">설비</option>
-              <option value="도어락/열쇠">도어락/열쇠</option>
-              <option value="방충망">방충망</option>
-              <option value="보일러">보일러</option>
-              <option value="샷시/창호">샷시/창호</option>
-              <option value="결로/단열">결로/단열</option>
-              <option value="욕실/방수">욕실/방수</option>
-              <option value="난방/분배기">난방/분배기</option>
-              <option value="현관문/문짝">현관문/문짝</option>
-              <option value="탄성코트/베란다">탄성코트/베란다</option>
-              <option value="싱크대/하부장">싱크대/하부장</option>
-              <option value="도배/장판">도배/장판</option>
-              <option value="청소">청소</option>
-            </select>
+            <label class="block text-xs font-bold text-slate-700 mb-1">고객 이름</label>
+            <input
+              name="customer"
+              type="text"
+              required
+              placeholder="예: 정지훈"
+              class="w-full rounded-2xl border border-blue-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600"
+            />
           </div>
+
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">동네 / 단지</label>
-            <input id="req-area" type="text" required value="주엽동 강선마을" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">동네 / 아파트명</label>
+            <input
+              name="location"
+              type="text"
+              required
+              placeholder="예: 풍산동 센트럴아이파크 102동"
+              class="w-full rounded-2xl border border-blue-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600"
+            />
           </div>
-        </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">증상 제목</label>
-          <input id="req-title" type="text" required placeholder="예: 세면대 아래 물이 조금씩 새요" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">상세 설명</label>
-          <textarea id="req-desc" rows="3" placeholder="고장 시점, 방문 희망 시간 등을 적어주세요." class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></textarea>
-        </div>
-
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm">
-          견적 요청 등록하기
-        </button>
-      </form>
-    </section>
-
-    <!-- 탭 4: 설정 (고객 / 파트너 로그인 분리) -->
-    <section id="view-settings" class="hidden space-y-4">
-      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2">
-        <p class="text-[11px] font-extrabold text-blue-700">계정 및 모드</p>
-        <h2 id="account-status-title" class="text-lg font-extrabold text-slate-900">로그인되지 않음 (고객 모드)</h2>
-        <p id="account-status-sub" class="text-xs text-slate-500">아래에서 고객 로그인 또는 파트너(기사님) 로그인을 선택하세요.</p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="bg-white rounded-3xl border border-blue-100 p-4 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xl">🏠</span>
-            <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-extrabold">고객용</span>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">분야</label>
+              <select
+                name="category"
+                required
+                class="w-full rounded-2xl border border-blue-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-blue-600"
+              >
+                <option value="배관">배관</option>
+                <option value="전기">전기</option>
+                <option value="설비">설비</option>
+                <option value="도어락/열쇠">도어락/열쇠</option>
+                <option value="방충망">방충망</option>
+                <option value="청소">청소</option>
+                <option value="보일러">보일러</option>
+                <option value="도배/장판">도배/장판</option>
+                <option value="샷시/유리">샷시/유리</option>
+                <option value="줄눈/탄성">줄눈/탄성</option>
+                <option value="에어컨">에어컨</option>
+                <option value="싱크대/가구">싱크대/가구</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">희망 날짜</label>
+              <input
+                name="date"
+                type="date"
+                required
+                class="w-full rounded-2xl border border-blue-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-blue-600"
+              />
+            </div>
           </div>
-          <h3 class="text-sm font-extrabold text-slate-900">고객 로그인</h3>
-          <p class="text-xs text-slate-500">수리 요청 등록, 견적 비교, 기사님 선택</p>
-          <button type="button" onclick="openLoginModal('customer')" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">
-            고객으로 로그인
-          </button>
-        </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xl">🛠️</span>
-            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-extrabold">기사님용</span>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">연락처</label>
+            <input
+              name="phone"
+              type="tel"
+              required
+              placeholder="010-0000-0000"
+              class="w-full rounded-2xl border border-blue-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600"
+            />
           </div>
-          <h3 class="text-sm font-extrabold text-slate-900">파트너(기사님) 로그인</h3>
-          <p class="text-xs text-slate-500">동네 수리 요청 확인 및 견적 제안 발송</p>
-          <button type="button" onclick="openLoginModal('partner')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">
-            파트너로 로그인
-          </button>
-        </div>
-      </div>
 
-      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex flex-wrap gap-2">
-        <button type="button" onclick="logoutAccount()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">
-          로그아웃
-        </button>
-        <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-extrabold text-rose-700">
-          샘플 데이터 초기화
-        </button>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">증상 설명</label>
+            <textarea
+              name="symptom"
+              required
+              rows="3"
+              placeholder="예: 세면대 밑 배관에서 물이 조금씩 샙니다."
+              class="w-full rounded-2xl border border-blue-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">고장 사진 (선택)</label>
+            <input
+              type="file"
+              accept="image/*"
+              onchange="handlePhotoUpload(event)"
+              class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-blue-50 file:text-blue-800 file:font-bold hover:file:bg-blue-100"
+            />
+            <img
+              id="photo-preview"
+              alt="고장 사진 미리보기"
+              class="hidden mt-3 w-full h-44 object-cover rounded-2xl border border-blue-100"
+            />
+          </div>
+
+          <div class="pt-2 flex gap-2">
+            <button
+              type="submit"
+              class="flex-1 py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white text-sm font-bold transition"
+            >
+              요청 등록하기
+            </button>
+            <button
+              type="button"
+              onclick="switchTab('requests')"
+              class="px-4 py-3 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-900 text-sm font-bold transition"
+            >
+              취소
+            </button>
+          </div>
+        </form>
       </div>
     </section>
   </main>
 
-  <!-- 하단 네비게이션 -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200">
-    <div class="max-w-xl mx-auto grid grid-cols-4 px-2 py-1.5">
-      <button type="button" onclick="switchTab('techs')" data-tab="techs" class="nav-btn py-2 rounded-2xl text-xs font-extrabold text-blue-700 bg-blue-50">기사님 찾기</button>
-      <button type="button" onclick="switchTab('requests')" data-tab="requests" class="nav-btn py-2 rounded-2xl text-xs font-bold text-slate-500">수리 요청</button>
-      <button type="button" onclick="switchTab('form')" data-tab="form" class="nav-btn py-2 rounded-2xl text-xs font-bold text-slate-500">요청 쓰기</button>
-      <button type="button" onclick="switchTab('settings')" data-tab="settings" class="nav-btn py-2 rounded-2xl text-xs font-bold text-slate-500">설정</button>
+  <!-- Bottom Navigation (3 Tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-blue-100">
+    <div class="max-w-xl mx-auto grid grid-cols-3">
+      <button
+        id="nav-techs"
+        type="button"
+        onclick="switchTab('techs')"
+        class="py-3 flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-blue-700 bg-blue-50/70 border-t-2 border-blue-700"
+      >
+        <span>기사님 찾기</span>
+      </button>
+      <button
+        id="nav-requests"
+        type="button"
+        onclick="switchTab('requests')"
+        class="py-3 flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-500 border-t-2 border-transparent"
+      >
+        <span>수리 요청</span>
+      </button>
+      <button
+        id="nav-form"
+        type="button"
+        onclick="switchTab('form')"
+        class="py-3 flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-500 border-t-2 border-transparent"
+      >
+        <span>요청 쓰기</span>
+      </button>
     </div>
   </nav>
 
-  <!-- 로그인 모달 -->
-  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+  <!-- Reset Confirmation Modal (no confirm()) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <div>
-        <p id="login-role-label" class="text-[11px] font-extrabold text-blue-700">고객 로그인</p>
-        <h3 class="text-base font-extrabold text-slate-900 mt-0.5">간편 로그인</h3>
+        <h3 class="text-base font-extrabold text-slate-900">샘플 데이터로 초기화할까요?</h3>
+        <p class="text-xs text-slate-500 mt-1">직접 등록한 수리 요청과 상태 변경 내용이 기본 샘플로 돌아갑니다.</p>
       </div>
-      <form onsubmit="submitLogin(event)" class="space-y-3">
-        <input id="login-name" type="text" required placeholder="이름 또는 상호명" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" />
-        <input id="login-phone" type="tel" required placeholder="연락처 (예: 010-1234-5678)" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" />
+      <div class="flex gap-2">
+        <button
+          type="button"
+          onclick="confirmReset()"
+          class="flex-1 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold"
+        >
+          초기화
+        </button>
+        <button
+          type="button"
+          onclick="closeResetModal()"
+          class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold"
+        >
+          취소
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bid Modal (견적 제안 참여) -->
+  <div id="bid-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">견적 제안하기</h3>
+        <p id="bid-modal-sub" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <form id="bid-form" onsubmit="submitBid(event)" class="space-y-3">
+        <input type="hidden" name="reqId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">기사님 이름</label>
+          <input name="techName" type="text" required placeholder="예: 정민아" class="w-full rounded-2xl border border-blue-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">예상 금액 (원)</label>
+          <input name="price" type="number" min="0" step="1000" required placeholder="예: 45000" class="w-full rounded-2xl border border-blue-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">한줄 제안</label>
+          <input name="note" type="text" required placeholder="예: 오늘 오후 방문 가능합니다." class="w-full rounded-2xl border border-blue-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeLoginModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">취소</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-xs font-extrabold text-white">로그인 완료</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">견적 보내기</button>
+          <button type="button" onclick="closeBidModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 토스트 -->
-  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
-
   <script>
-    const STORAGE_KEY = 'suri_suri_app_v2';
+    const STORAGE_KEY = 'surisuri_mvp_v2';
+
+    // Preloaded sample data matching '기사님_목록' and '수리요청'
     const DEFAULT_TECHS = [
-      { id: 't1', name: '김철수', category: '배관', area: '주엽동·대화동', years: 15, fee: 30000, rating: 4.9, reviews: 128, intro: '누수 탐지·세면대·하수구 막힘 전문' },
-      { id: 't2', name: '이영희', category: '전기', area: '풍산동·백석동', years: 12, fee: 35000, rating: 4.8, reviews: 94, intro: '분전반·접지 공사·차단기·LED 교체' },
-      { id: 't3', name: '박민수', category: '도어락/열쇠', area: '일산서구 전지역', years: 10, fee: 40000, rating: 4.9, reviews: 76, intro: '디지털 도어락·방화문 가스켓·문짝 조정' },
-      { id: 't4', name: '정현우', category: '난방/분배기', area: '마두동·장항동', years: 14, fee: 35000, rating: 4.9, reviews: 112, intro: '난방 분배기·구동벨브·배관 세척 전문' },
-      { id: 't5', name: '최지은', category: '샷시/창호', area: '탄현동·중산동', years: 8, fee: 30000, rating: 4.7, reviews: 53, intro: '외풍 차단·롤러 교체·방충망·실리콘 시공' },
-      { id: 't6', name: '한도윤', category: '결로/단열', area: '일산동구·서구', years: 11, fee: 40000, rating: 4.9, reviews: 67, intro: '북향 방 결로·곰팡이 제거·단열 보강' },
-      { id: 't7', name: '오상훈', category: '욕실/방수', area: '강선마을·후곡마을', years: 16, fee: 45000, rating: 4.8, reviews: 89, intro: '타일 들뜸 보수·줄눈·아랫집 누수 방수' },
-      { id: 't8', name: '윤서연', category: '탄성코트/베란다', area: '일산 전지역', years: 9, fee: 35000, rating: 4.8, reviews: 44, intro: '베란다 탄성코트·건조대·싱크대 하부장 보수' }
+      {
+        id: 'T-01',
+        name: '김철수',
+        category: '배관',
+        area: '일산동구 · 풍산동',
+        fee: 30000,
+        intro: '15년 경력 1인 배관 기술자. 변기·하수구 막힘, 수전 교체, 누수 응급 출동.',
+        phone: '010-1234-5678',
+        photo: 'https://placehold.co/160x160/38bdf8/ffffff?text=%EB%B0%B0%EA%B4%80'
+      },
+      {
+        id: 'T-02',
+        name: '이영희',
+        category: '전기',
+        area: '일산서구 · 주엽동',
+        fee: 35000,
+        intro: '콘센트·스위치 교체, 차단기 점검, LED 조명 시공 전문 1인 기사.',
+        phone: '010-2345-6789',
+        photo: 'https://placehold.co/160x160/0284c7/ffffff?text=%EC%A0%84%EA%B8%B0'
+      },
+      {
+        id: 'T-03',
+        name: '박민수',
+        category: '설비',
+        area: '고양시 전역',
+        fee: 40000,
+        intro: '보일러 분배기 수리, 실리콘 재시공, 방충망·문고리 생활 설비.',
+        phone: '010-3456-7890',
+        photo: 'https://placehold.co/160x160/0ea5e9/ffffff?text=%EC%84%A4%EB%B9%84'
+      },
+      {
+        id: 'T-04',
+        name: '정민아',
+        category: '청소',
+        area: '일산동구 · 일산서구',
+        fee: 50000,
+        intro: '입주·이사 청소, 주방 후드·욕실 곰팡이 집중 케어 전문 1인 홈케어.',
+        phone: '010-4567-8901',
+        photo: 'https://placehold.co/160x160/1e40af/ffffff?text=%EC%B2%AD%EC%86%8C'
+      },
+      {
+        id: 'T-05',
+        name: '최영호',
+        category: '보일러',
+        area: '고양시 전역',
+        fee: 45000,
+        intro: '보일러 온수 불량, 난방 배관 에어가스 제거, 분배기 교체 전문.',
+        phone: '010-5678-9012',
+        photo: 'https://placehold.co/160x160/1d4ed8/ffffff?text=%EB%B3%B4%EC%9D%BC%EB%9F%AC'
+      },
+      {
+        id: 'T-06',
+        name: '강현우',
+        category: '도배/장판',
+        area: '일산동구 · 일산서구',
+        fee: 45000,
+        intro: '부분 도배, 찢어진 벽지·장판 보수, 실크/합지 도배 깔끔 마감.',
+        phone: '010-6789-0123',
+        photo: 'https://placehold.co/160x160/2563eb/ffffff?text=%EB%8F%84%EB%B0%B0'
+      },
+      {
+        id: 'T-07',
+        name: '송지훈',
+        category: '에어컨',
+        area: '고양시 전역',
+        fee: 50000,
+        intro: '벽걸이·스탠드 에어컨 이전 설치, 가스 충전, 분해 청소 전문.',
+        phone: '010-7890-1234',
+        photo: 'https://placehold.co/160x160/3b82f6/ffffff?text=%EC%97%90%EC%96%B4%EC%BB%A8'
+      }
     ];
+
     const DEFAULT_REQUESTS = [
-      { id: 'r1', category: '배관', area: '주엽동 강선마을', title: '싱크대 배수구 역류 및 냄새', desc: '저녁 설거지 때 물이 천천히 빠져요.', status: '견적 접수중', quotes: 2 },
-      { id: 'r2', category: '샷시/창호', area: '대화동 장성마을', title: '베란다 샷시 외풍 및 롤러 뻑뻑함', desc: '바람 불 때 휘파람 소리 나고 문이 잘 안 닫혀요.', status: '견적 접수중', quotes: 1 }
-    ];
-    const ROOM_MAP = {
-      bath: { title: '욕실 · 화장실 추천', desc: '욕실방수·타일·배관 기사님 우선 연결', price: '기본 출장비 30,000원부터', cat: '욕실/방수', cats: ['배관', '욕실/방수', '청소'] },
-      kitchen: { title: '주방 · 싱크대 추천', desc: '난방분배기·싱크대하부장·배관 점검 대기', price: '기본 출장비 35,000원부터', cat: '난방/분배기', cats: ['배관', '난방/분배기', '싱크대/하부장', '보일러'] },
-      living: { title: '거실 · 방 추천', desc: '결로단열·분전반접지·전기 마스터 대기', price: '기본 출장비 35,000원부터', cat: '결로/단열', cats: ['전기', '결로/단열'] },
-      door: { title: '현관 · 베란다 추천', desc: '샷시창호·탄성코트·현관문짝 기사님 대기', price: '기본 출장비 30,000원부터', cat: '샷시/창호', cats: ['샷시/창호', '탄성코트/베란다', '현관문/문짝', '도어락/열쇠', '방충망'] }
-    };
-    const QUICK_CATS = [
-      { key: '샷시/창호', label: '샷시/창호', emoji: '🪟' },
-      { key: '결로/단열', label: '결로/단열', emoji: '🧱' },
-      { key: '욕실/방수', label: '욕실/방수', emoji: '🚿' },
-      { key: '난방/분배기', label: '난방/분배기', emoji: '🔥' },
-      { key: '전기', label: '분전반/전기', emoji: '⚡' },
-      { key: '전체', label: '전체보기', emoji: '🧰' }
+      {
+        id: 'REQ-001',
+        customer: '정지훈',
+        location: '풍산동 센트럴아이파크',
+        category: '배관',
+        symptom: '안방 화장실 세면대 밑 배관에서 물이 조금씩 샙니다.',
+        date: '2026-12-30',
+        phone: '010-9876-5432',
+        status: '대기',
+        photo: 'https://placehold.co/600x300/e0f2fe/0369a1?text=LeakPhoto',
+        bids: [
+          { id: 'B-1', techName: '김철수', price: 45000, note: '오늘 오후 방문 및 패킹 교체 포함', selected: false },
+          { id: 'B-2', techName: '박민수', price: 50000, note: '누수 점검까지 함께 봐드립니다', selected: false }
+        ]
+      },
+      {
+        id: 'REQ-002',
+        customer: '최수진',
+        location: '중산동 하늘마을',
+        category: '전기',
+        symptom: '거실 벽 콘센트 1구가 전기가 안 들어오고 타는 냄새가 납니다.',
+        date: '2026-12-31',
+        phone: '010-8765-4321',
+        status: '대기',
+        photo: 'https://placehold.co/600x300/e0f2fe/0369a1?text=OutletPhoto',
+        bids: [
+          { id: 'B-3', techName: '이영희', price: 40000, note: '안전 점검 후 콘센트 즉시 교체', selected: false }
+        ]
+      },
+      {
+        id: 'REQ-003',
+        customer: '강동원',
+        location: '마두동 강촌마을',
+        category: '설비',
+        symptom: '베란다 우수관 주변 실리콘이 다 떨어져서 재시공 원합니다.',
+        date: '2027-01-02',
+        phone: '010-7654-3210',
+        status: '매칭완료',
+        photo: 'https://placehold.co/600x300/e0f2fe/0369a1?text=SiliconePhoto',
+        bids: [
+          { id: 'B-4', techName: '박민수', price: 60000, note: '기존 실리콘 제거 후 방수 재시공', selected: true }
+        ]
+      },
+      {
+        id: 'REQ-004',
+        customer: '한소희',
+        location: '주엽동 강선마을',
+        category: '청소',
+        symptom: '원룸 이사 전 욕실 곰팡이 제거와 주방 기름때 청소 요청합니다.',
+        date: '2027-01-03',
+        phone: '010-6543-2109',
+        status: '대기',
+        photo: 'https://placehold.co/600x300/e0f2fe/0369a1?text=CleanPhoto',
+        bids: [
+          { id: 'B-5', techName: '정민아', price: 95000, note: '친환경 세제 사용, 3시간 집중 케어', selected: false }
+        ]
+      },
+      {
+        id: 'REQ-005',
+        customer: '오민석',
+        location: '대화동 성저마을',
+        category: '보일러',
+        symptom: '온수가 갑자기 안 나오고 보일러 에러코드가 깜빡입니다.',
+        date: '2027-01-04',
+        phone: '010-5432-1098',
+        status: '대기',
+        photo: 'https://placehold.co/600x300/e0f2fe/0369a1?text=BoilerPhoto',
+        bids: [
+          { id: 'B-6', techName: '최영호', price: 55000, note: '당일 점검 및 센서/배관 수리 가능', selected: false }
+        ]
+      },
+      {
+        id: 'REQ-006',
+        customer: '김서연',
+        location: '백석동 요진와이시티',
+        category: '도배/장판',
+        symptom: '거실 한쪽 벽지가 찢어져서 부분 도배 견적 받아보고 싶어요.',
+        date: '2027-01-05',
+        phone: '010-4321-8765',
+        status: '대기',
+        photo: 'https://placehold.co/600x300/e0f2fe/0369a1?text=Wallpaper',
+        bids: [
+          { id: 'B-7', techName: '강현우', price: 80000, note: '기존 벽지 색상 최대한 맞춰 시공합니다', selected: false }
+        ]
+      },
+      {
+        id: 'REQ-007',
+        customer: '이준호',
+        location: '정발산동 밤가시마을',
+        category: '줄눈/탄성',
+        symptom: '안방 화장실 바닥 줄눈이 많이 떨어져서 재시공 원합니다.',
+        date: '2027-01-06',
+        phone: '010-3210-7654',
+        status: '대기',
+        photo: 'https://placehold.co/600x300/e0f2fe/0369a1?text=GroutPhoto',
+        bids: []
+      }
     ];
 
     let state = loadState();
     let activeTab = 'techs';
-    let selectedRoom = 'all';
     let techFilter = '전체';
-    let techSearch = '';
     let reqFilter = '전체';
-    let pendingLoginRole = 'customer';
+    let uploadedPhotoData = '';
     let toastTimer = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return { techs: DEFAULT_TECHS, requests: DEFAULT_REQUESTS, user: null };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.techs) && Array.isArray(parsed.requests)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('저장된 데이터를 불러오지 못했습니다:', err);
+      }
+      return {
+        techs: DEFAULT_TECHS.map((t) => ({ ...t })),
+        requests: DEFAULT_REQUESTS.map((r) => ({ ...r }))
+      };
     }
+
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('데이터 저장 실패:', err);
+        showToast('브라우저 저장 공간이 부족합니다.');
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      state = {
+        techs: DEFAULT_TECHS.map((t) => ({ ...t })),
+        requests: DEFAULT_REQUESTS.map((r) => ({ ...r }))
+      };
+      techFilter = '전체';
+      reqFilter = '전체';
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('샘플 데이터로 초기화했어요.');
     }
 
     function switchTab(tab) {
       activeTab = tab;
-      ['techs', 'requests', 'form', 'settings'].forEach((id) => {
-        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+      ['techs', 'requests', 'form'].forEach((name) => {
+        document.getElementById(`view-${name}`).classList.toggle('hidden', name !== tab);
+        const navBtn = document.getElementById(`nav-${name}`);
+        const isActive = name === tab;
+        navBtn.classList.toggle('text-blue-700', isActive);
+        navBtn.classList.toggle('bg-blue-50/70', isActive);
+        navBtn.classList.toggle('border-blue-700', isActive);
+        navBtn.classList.toggle('font-bold', isActive);
+        navBtn.classList.toggle('text-slate-500', !isActive);
+        navBtn.classList.toggle('bg-transparent', !isActive);
+        navBtn.classList.toggle('border-transparent', !isActive);
+        navBtn.classList.toggle('font-semibold', !isActive);
       });
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        const on = btn.dataset.tab === tab;
-        btn.className = `nav-btn py-2 rounded-2xl text-xs ${on ? 'font-extrabold text-blue-700 bg-blue-50' : 'font-bold text-slate-500'}`;
-      });
-    }
 
-    function selectRoom(room) {
-      selectedRoom = room;
-      techFilter = '전체';
-      renderRoomUI();
-      renderTechs();
-    }
-
-    function requestFromRoom() {
-      if (selectedRoom !== 'all' && ROOM_MAP[selectedRoom]) {
-        document.getElementById('req-category').value = ROOM_MAP[selectedRoom].cat;
+      if (tab === 'form') {
+        const dateInput = document.querySelector('#request-form input[name="date"]');
+        if (dateInput && !dateInput.value) {
+          dateInput.value = new Date().toISOString().slice(0, 10);
+        }
       }
-      switchTab('form');
+      renderAll();
     }
 
-    function renderRoomUI() {
-      document.querySelectorAll('.room-btn').forEach((btn) => {
-        const on = btn.dataset.room === selectedRoom;
-        btn.classList.toggle('ring-2', on);
-        btn.classList.toggle('ring-blue-600', on);
-      });
-      const resetBtn = document.getElementById('room-reset-btn');
-      const info = ROOM_MAP[selectedRoom];
-      if (!info) {
-        document.getElementById('room-title').textContent = '공간 선택 안내';
-        document.getElementById('room-desc').textContent = '도면에서 공간을 선택하면 추천 출장비가 표시돼요.';
-        document.getElementById('room-price').textContent = '기본 출장비 · 경력 비교 가능';
-        resetBtn.classList.add('hidden');
-        return;
-      }
-      document.getElementById('room-title').textContent = info.title;
-      document.getElementById('room-desc').textContent = info.desc;
-      document.getElementById('room-price').textContent = info.price;
-      resetBtn.classList.remove('hidden');
+    function renderChips(containerId, options, current, onClickFnName) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = options.map((opt) => {
+        const active = opt === current;
+        return `
+          <button
+            type="button"
+            onclick="${onClickFnName}('${opt}')"
+            class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition border ${
+              active
+                ? 'bg-blue-700 text-white border-blue-700 shadow-xs'
+                : 'bg-white text-slate-600 border-blue-200 hover:bg-blue-50'
+            }"
+          >
+            ${opt}
+          </button>
+        `;
+      }).join('');
     }
 
-    function setTechSearch(v) {
-      techSearch = String(v || '').trim().toLowerCase();
+    function setTechFilter(filter) {
+      techFilter = filter;
       renderTechs();
     }
-    function setTechFilter(cat) {
-      techFilter = cat;
-      if (cat === '전체') selectedRoom = 'all';
-      renderRoomUI();
-      renderTechs();
+
+    function setReqFilter(filter) {
+      reqFilter = filter;
+      renderRequests();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function renderTechs() {
-      document.getElementById('quick-categories').innerHTML = QUICK_CATS.map((c) => `
-        <button type="button" onclick="setTechFilter('${c.key}')" class="p-2.5 rounded-2xl bg-white border ${techFilter === c.key ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200'} text-center">
-          <span class="text-lg block">${c.emoji}</span>
-          <span class="text-[11px] font-bold text-slate-700 mt-0.5 block">${c.label}</span>
-        </button>
-      `).join('');
+      renderChips('tech-filters', ['전체', '배관', '전기', '설비', '도어락/열쇠', '방충망', '청소', '보일러', '도배/장판', '샷시/유리', '줄눈/탄성', '에어컨', '싱크대/가구'], techFilter, 'setTechFilter');
+      const list = state.techs.filter((t) => techFilter === '전체' || t.category === techFilter);
+      const container = document.getElementById('tech-list');
 
-      const cats = ['전체', '샷시/창호', '결로/단열', '욕실/방수', '난방/분배기', '전기', '배관', '탄성코트/베란다', '도어락/열쇠'];
-      document.getElementById('tech-filters').innerHTML = cats.map((c) => `
-        <button type="button" onclick="setTechFilter('${c}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${techFilter === c ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${c}</button>
-      `).join('');
-
-      const roomCats = ROOM_MAP[selectedRoom]?.cats || null;
-      const list = state.techs.filter((t) => {
-        if (roomCats && !roomCats.includes(t.category)) return false;
-        if (techFilter !== '전체' && t.category !== techFilter) return false;
-        if (techSearch && !`${t.name} ${t.category} ${t.area} ${t.intro}`.toLowerCase().includes(techSearch)) return false;
-        return true;
-      });
-      document.getElementById('tech-count').textContent = `${list.length}명`;
-
-      document.getElementById('tech-list').innerHTML = list.length ? list.map((t) => `
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-extrabold text-slate-900">${t.name}</span>
-              <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-extrabold">${t.category}</span>
-              <span class="text-xs font-extrabold text-amber-500">★ ${t.rating} (${t.reviews})</span>
-            </div>
-            <p class="text-xs text-slate-600 mt-1">${t.intro}</p>
-            <p class="text-[11px] text-slate-400 mt-1">${t.area} · 경력 ${t.years}년</p>
-          </div>
-          <div class="text-right shrink-0">
-            <p class="text-xs font-extrabold text-slate-900">출장 ${t.fee.toLocaleString()}원</p>
-            <button type="button" onclick="quickRequest('${t.category}', '${t.name}')" class="mt-2 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">견적 요청</button>
-          </div>
-        </div>
-      `).join('') : '<div class="bg-white rounded-3xl border border-slate-200 p-6 text-center text-xs text-slate-500">조건에 맞는 기사님이 없어요.</div>';
-    }
-
-    function quickRequest(cat, name) {
-      document.getElementById('req-category').value = cat;
-      document.getElementById('req-title').value = `${name} 기사님께 ${cat} 견적 요청`;
-      switchTab('form');
-      showToast(`${name} 기사님 기준으로 요청서를 준비했어요.`);
-    }
-
-    function submitRequest(e) {
-      e.preventDefault();
-      const item = {
-        id: `r_${Date.now()}`,
-        category: document.getElementById('req-category').value,
-        area: document.getElementById('req-area').value.trim(),
-        title: document.getElementById('req-title').value.trim(),
-        desc: document.getElementById('req-desc').value.trim(),
-        status: '견적 접수중',
-        quotes: 0
-      };
-      state.requests.unshift(item);
-      saveState();
-      e.target.reset();
-      document.getElementById('req-area').value = '주엽동 강선마을';
-      renderRequests();
-      switchTab('requests');
-      showToast('수리 요청이 등록됐어요.');
-    }
-
-    function sendQuote(reqId) {
-      if (!state.user || state.user.role !== 'partner') {
-        showToast('설정에서 파트너(기사님)로 먼저 로그인해 주세요.');
-        switchTab('settings');
+      if (!list.length) {
+        container.innerHTML = '<div class="bg-white rounded-3xl border border-sky-100 p-8 text-center text-sm text-slate-500">해당 분야 기사님이 없습니다.</div>';
         return;
       }
-      const r = state.requests.find((x) => x.id === reqId);
-      if (!r) return;
-      r.quotes = (r.quotes || 0) + 1;
-      r.status = '견적 도착';
+
+      container.innerHTML = list.map((tech) => `
+        <article class="bg-white rounded-3xl border border-blue-100 p-4 shadow-sm">
+          <div class="flex gap-3.5 items-start">
+            <img
+              src="${escapeHtml(tech.photo)}"
+              alt="${escapeHtml(tech.name)} 기사님"
+              onerror="this.src='https://placehold.co/160x160/1d4ed8/ffffff?text=%EC%88%98%EB%A6%AC'"
+              class="w-16 h-16 rounded-2xl object-cover bg-blue-50 shrink-0 border border-blue-100"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base font-extrabold text-slate-900">${escapeHtml(tech.name)}</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">${escapeHtml(tech.category)}</span>
+                <span class="text-xs text-slate-500">${escapeHtml(tech.area)}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(tech.intro)}</p>
+              <p class="text-sm font-extrabold text-blue-700 mt-2">기본 출장비 ₩${Number(tech.fee).toLocaleString()}</p>
+            </div>
+          </div>
+          <div class="mt-3.5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="requestWithCategory('${escapeHtml(tech.category)}')"
+              class="col-span-2 py-2.5 px-3 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition"
+            >
+              ${escapeHtml(tech.category)} 견적 받아보기
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function requestWithCategory(category) {
+      switchTab('form');
+      const select = document.querySelector('#request-form select[name="category"]');
+      if (select) select.value = category;
+      showToast(`${category} 분야로 요청서를 준비했어요.`);
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      const preview = document.getElementById('photo-preview');
+      if (!file) {
+        uploadedPhotoData = '';
+        preview.classList.add('hidden');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedPhotoData = String(reader.result || '');
+        preview.src = uploadedPhotoData;
+        preview.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCreateRequest(event) {
+      event.preventDefault();
+      const form = event.target;
+      const fd = new FormData(form);
+      const nextIndex = state.requests.length + 1;
+      const reqId = `REQ-${String(nextIndex).padStart(3, '0')}`;
+
+      const newReq = {
+        id: reqId,
+        customer: String(fd.get('customer') || '').trim(),
+        location: String(fd.get('location') || '').trim(),
+        category: String(fd.get('category') || '배관'),
+        symptom: String(fd.get('symptom') || '').trim(),
+        date: String(fd.get('date') || ''),
+        phone: String(fd.get('phone') || '').trim(),
+        status: '대기',
+        photo: uploadedPhotoData || '',
+        bids: []
+      };
+
+      state.requests.unshift(newReq);
+      saveState();
+
+      form.reset();
+      uploadedPhotoData = '';
+      document.getElementById('photo-preview').classList.add('hidden');
+      reqFilter = '전체';
+      switchTab('requests');
+      showToast(`${reqId} 수리 요청이 등록되었어요.`);
+    }
+
+    function updateRequestStatus(id, status) {
+      const item = state.requests.find((r) => r.id === id);
+      if (!item) return;
+      item.status = status;
       saveState();
       renderRequests();
-      showToast(`${state.user.name} 파트너 견적을 보냈어요.`);
+      showToast(`${id} 상태가 '${status}'로 변경되었어요.`);
+    }
+
+    function deleteRequest(id) {
+      state.requests = state.requests.filter((r) => r.id !== id);
+      saveState();
+      renderRequests();
+      showToast(`${id} 요청을 삭제했어요.`);
+    }
+
+    function openBidModal(reqId) {
+      const req = state.requests.find((r) => r.id === reqId);
+      if (!req) return;
+      const form = document.getElementById('bid-form');
+      form.reset();
+      form.elements.reqId.value = reqId;
+      document.getElementById('bid-modal-sub').textContent = `${req.id} · ${req.location} (${req.category})`;
+      document.getElementById('bid-modal').classList.remove('hidden');
+    }
+
+    function closeBidModal() {
+      document.getElementById('bid-modal').classList.add('hidden');
+    }
+
+    function submitBid(event) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      const reqId = String(fd.get('reqId') || '');
+      const req = state.requests.find((r) => r.id === reqId);
+      if (!req) return;
+
+      if (!Array.isArray(req.bids)) req.bids = [];
+      req.bids.push({
+        id: `B-${Date.now()}`,
+        techName: String(fd.get('techName') || '').trim(),
+        price: Number(fd.get('price') || 0),
+        note: String(fd.get('note') || '').trim(),
+        selected: false
+      });
+
+      saveState();
+      closeBidModal();
+      renderRequests();
+      showToast(`${reqId}에 견적이 등록되었어요.`);
+    }
+
+    function selectBid(reqId, bidId) {
+      const req = state.requests.find((r) => r.id === reqId);
+      if (!req || !Array.isArray(req.bids)) return;
+      req.bids.forEach((b) => { b.selected = b.id === bidId; });
+      req.status = '매칭완료';
+      saveState();
+      renderRequests();
+      showToast(`${reqId} 매칭 완료! 기사님이 선정되었어요.`);
+    }
+
+    function statusBadgeClass(status) {
+      if (status === '매칭완료') return 'bg-blue-100 text-blue-800 border-blue-200';
+      if (status === '완료') return 'bg-slate-100 text-slate-700 border-slate-200';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
     }
 
     function renderRequests() {
-      const filters = ['전체', '견적 접수중', '견적 도착'];
-      document.getElementById('req-filters').innerHTML = filters.map((f) => `
-        <button type="button" onclick="reqFilter='${f}';renderRequests();" class="px-2.5 py-1 rounded-full text-[11px] font-bold ${reqFilter === f ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${f}</button>
-      `).join('');
-
+      renderChips('req-filters', ['전체', '대기', '매칭완료', '완료'], reqFilter, 'setReqFilter');
       const list = state.requests.filter((r) => reqFilter === '전체' || r.status === reqFilter);
-      document.getElementById('request-list').innerHTML = list.map((r) => `
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-extrabold">${r.category} · ${r.area}</span>
-            <span class="text-[11px] font-extrabold text-emerald-700">${r.status} · 견적 ${r.quotes}건</span>
-          </div>
-          <h3 class="text-sm font-extrabold text-slate-900">${r.title}</h3>
-          <p class="text-xs text-slate-500">${r.desc || '상세 내용 없음'}</p>
-          ${state.user?.role === 'partner' ? `<button type="button" onclick="sendQuote('${r.id}')" class="mt-1 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">파트너 견적 보내기</button>` : ''}
-        </div>
-      `).join('');
-    }
+      const container = document.getElementById('req-list');
 
-    function openLoginModal(role) {
-      pendingLoginRole = role;
-      document.getElementById('login-role-label').textContent = role === 'partner' ? '파트너(기사님) 로그인' : '고객 로그인';
-      document.getElementById('login-modal').classList.remove('hidden');
-    }
-    function closeLoginModal() {
-      document.getElementById('login-modal').classList.add('hidden');
-    }
-    function submitLogin(e) {
-      e.preventDefault();
-      state.user = {
-        role: pendingLoginRole,
-        name: document.getElementById('login-name').value.trim(),
-        phone: document.getElementById('login-phone').value.trim()
-      };
-      saveState();
-      closeLoginModal();
-      renderAccount();
-      renderRequests();
-      showToast(`${state.user.name}님으로 로그인됐어요.`);
-    }
-    function logoutAccount() {
-      state.user = null;
-      saveState();
-      renderAccount();
-      renderRequests();
-      showToast('로그아웃됐어요.');
-    }
-    function resetDemoData() {
-      state = { techs: DEFAULT_TECHS, requests: DEFAULT_REQUESTS, user: null };
-      selectedRoom = 'all';
-      techFilter = '전체';
-      saveState();
-      renderRoomUI();
-      renderTechs();
-      renderRequests();
-      renderAccount();
-      showToast('오래된 아파트 샘플 데이터로 초기화했어요.');
-    }
-
-    function renderAccount() {
-      const badge = document.getElementById('header-role-badge');
-      const title = document.getElementById('account-status-title');
-      const sub = document.getElementById('account-status-sub');
-      if (!state.user) {
-        badge.textContent = '고객 모드';
-        title.textContent = '로그인되지 않음 (고객 모드)';
-        sub.textContent = '아래에서 고객 로그인 또는 파트너(기사님) 로그인을 선택하세요.';
+      if (!list.length) {
+        container.innerHTML = '<div class="bg-white rounded-3xl border border-blue-100 p-8 text-center text-sm text-slate-500">표시할 수리 요청이 없습니다.</div>';
         return;
       }
-      const isPartner = state.user.role === 'partner';
-      badge.textContent = isPartner ? `파트너 · ${state.user.name}` : `고객 · ${state.user.name}`;
-      title.textContent = `${state.user.name} (${isPartner ? '파트너 기사님' : '고객'}) 로그인 중`;
-      sub.textContent = `연락처: ${state.user.phone}`;
+
+      container.innerHTML = list.map((req) => `
+        <article class="bg-white rounded-3xl border border-blue-100 p-4 shadow-sm space-y-3">
+          ${req.photo ? `
+            <img
+              src="${escapeHtml(req.photo)}"
+              alt="${escapeHtml(req.id)} 고장 사진"
+              onerror="this.classList.add('hidden')"
+              class="w-full h-40 object-cover rounded-2xl bg-blue-50 border border-blue-100"
+            />
+          ` : ''}
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold text-blue-900">${escapeHtml(req.id)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">${escapeHtml(req.category)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusBadgeClass(req.status)}">${escapeHtml(req.status)}</span>
+            </div>
+            <span class="text-xs text-slate-500">희망일 ${escapeHtml(req.date)}</span>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(req.location)}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">고객: ${escapeHtml(req.customer)} · ${escapeHtml(req.phone)}</p>
+            <p class="text-sm text-slate-700 mt-2 leading-relaxed">${escapeHtml(req.symptom)}</p>
+          </div>
+
+          <!-- 견적 제안 목록 -->
+          <div class="rounded-2xl bg-blue-50/70 border border-blue-100 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-blue-900">받은 견적 (${(req.bids || []).length}건)</span>
+              <button
+                type="button"
+                onclick="openBidModal('${escapeHtml(req.id)}')"
+                class="px-2.5 py-1 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold transition"
+              >
+                + 견적 보내기
+              </button>
+            </div>
+            ${(req.bids || []).length ? (req.bids || []).map((bid) => `
+              <div class="flex items-center justify-between gap-2 bg-white rounded-xl p-2.5 border ${bid.selected ? 'border-blue-600 ring-1 ring-blue-200' : 'border-blue-100'}">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(bid.techName)} 기사님</span>
+                    <span class="text-xs font-extrabold text-blue-700">₩${Number(bid.price).toLocaleString()}</span>
+                    ${bid.selected ? '<span class="px-1.5 py-0.5 rounded-full bg-blue-700 text-white text-[10px] font-bold">선정됨</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(bid.note)}</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="selectBid('${escapeHtml(req.id)}', '${escapeHtml(bid.id)}')"
+                  class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0 transition ${bid.selected ? 'bg-blue-100 text-blue-800' : 'bg-blue-700 hover:bg-blue-800 text-white'}"
+                >
+                  ${bid.selected ? '선정됨' : '선택'}
+                </button>
+              </div>
+            `).join('') : '<p class="text-[11px] text-slate-500 text-center py-2">아직 제안된 견적이 없습니다.</p>'}
+          </div>
+
+          <div class="pt-1 flex items-center gap-2">
+            <select
+              aria-label="${escapeHtml(req.id)} 진행상태"
+              onchange="updateRequestStatus('${escapeHtml(req.id)}', this.value)"
+              class="flex-1 rounded-2xl border border-blue-200 bg-blue-50/60 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600"
+            >
+              <option value="대기" ${req.status === '대기' ? 'selected' : ''}>대기</option>
+              <option value="매칭완료" ${req.status === '매칭완료' ? 'selected' : ''}>매칭완료</option>
+              <option value="완료" ${req.status === '완료' ? 'selected' : ''}>완료</option>
+            </select>
+            <button
+              type="button"
+              onclick="deleteRequest('${escapeHtml(req.id)}')"
+              class="px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"
+            >
+              삭제
+            </button>
+          </div>
+        </article>
+      `).join('');
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+    function exportRequestsCsv() {
+      const headers = ['요청번호', '고객이름', '동네/아파트', '분야', '증상설명', '희망날짜', '연락처', '진행상태'];
+      const rows = state.requests.map((r) => [
+        r.id, r.customer, r.location, r.category, r.symptom, r.date, r.phone, r.status
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows]
+        .map((row) => row.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = '수리수리_요청목록.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV 파일을 내려받았어요.');
     }
 
-    renderRoomUI();
-    renderTechs();
-    renderRequests();
-    renderAccount();
+    function renderAll() {
+      renderTechs();
+      renderRequests();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
