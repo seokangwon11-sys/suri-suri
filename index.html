@@ -125,11 +125,55 @@
     </section>
 
     <section id="view-requests" class="hidden space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-extrabold text-white">수리 요청 내역</h2>
-        <div id="req-filters" class="flex gap-1.5"></div>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-extrabold text-white">동네 커뮤니티 · 수리 요청</h2>
+          <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">팁 &amp; 상담</span>
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" id="subtab-community" onclick="switchCommunitySubtab('community')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500 text-slate-950">커뮤니티</button>
+          <button type="button" id="subtab-requests" onclick="switchCommunitySubtab('requests')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-slate-300 border border-slate-800">내 요청</button>
+        </div>
       </div>
-      <div id="request-list" class="space-y-3"></div>
+
+      <div id="community-panel" class="space-y-3">
+        <div class="bg-slate-900 rounded-3xl border border-slate-800 p-4 shadow-lg space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-extrabold text-amber-400">실전 집수리 팁</p>
+              <p class="text-xs text-slate-400 mt-0.5">출동 전에 확인하면 좋은 점검법과 동네 후기를 나눠요.</p>
+            </div>
+            <button type="button" onclick="openConsultModal(state.techs[0])" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold shrink-0">
+              출동 전 상담
+            </button>
+          </div>
+          <form onsubmit="submitCommunityPost(event)" class="space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <select id="post-tag" class="rounded-xl border border-slate-700 bg-slate-950 text-white px-2.5 py-2 text-xs">
+                <option value="결로/단열">결로/단열</option>
+                <option value="난방/분배기">난방/분배기</option>
+                <option value="샷시/창호">샷시/창호</option>
+                <option value="욕실/방수">욕실/방수</option>
+                <option value="전기">전기</option>
+              </select>
+              <input id="post-title" type="text" required placeholder="팁 제목 (예: 북향 방 환기 요령)" class="col-span-2 rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs placeholder:text-slate-500" />
+            </div>
+            <div class="flex gap-2">
+              <input id="post-body" type="text" required placeholder="한 줄 팁이나 궁금한 증상을 적어주세요." class="flex-1 rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs placeholder:text-slate-500" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">올리기</button>
+            </div>
+          </form>
+        </div>
+        <div id="community-list" class="space-y-3"></div>
+      </div>
+
+      <div id="requests-panel" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-400">등록된 수리 요청</span>
+          <div id="req-filters" class="flex gap-1.5"></div>
+        </div>
+        <div id="request-list" class="space-y-3"></div>
+      </div>
     </section>
 
     <section id="view-form" class="hidden">
@@ -229,11 +273,38 @@
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0b1120]/95 backdrop-blur border-t border-slate-800">
     <div class="max-w-xl mx-auto grid grid-cols-4 px-2 py-1.5">
       <button type="button" onclick="switchTab('techs')" data-tab="techs" class="nav-btn py-2 rounded-2xl text-xs font-extrabold text-amber-400 bg-amber-500/10">기사님 찾기</button>
-      <button type="button" onclick="switchTab('requests')" data-tab="requests" class="nav-btn py-2 rounded-2xl text-xs font-bold text-slate-400">수리 요청</button>
+      <button type="button" onclick="switchTab('requests')" data-tab="requests" class="nav-btn py-2 rounded-2xl text-xs font-bold text-slate-400">커뮤니티</button>
       <button type="button" onclick="switchTab('form')" data-tab="form" class="nav-btn py-2 rounded-2xl text-xs font-bold text-slate-400">요청 쓰기</button>
       <button type="button" onclick="switchTab('settings')" data-tab="settings" class="nav-btn py-2 rounded-2xl text-xs font-bold text-slate-400">설정</button>
     </div>
   </nav>
+
+  <!-- 출동 전 상담 모드 모달 -->
+  <div id="consult-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-extrabold text-amber-400">출동 전 사전 상담 모드</p>
+          <h3 id="consult-tech-title" class="text-base font-extrabold text-white mt-0.5">김철수 기사님 상담</h3>
+          <p id="consult-tech-sub" class="text-[11px] text-slate-400">사진·증상을 미리 공유해 불필요한 출장비를 줄여보세요.</p>
+        </div>
+        <button type="button" onclick="closeConsultModal()" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">닫기</button>
+      </div>
+
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="fillConsultQuick('지금 물이 조금씩 새는데 메인 밸브를 잠가둘까요?')" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 shrink-0">밸브 잠금 문의</button>
+        <button type="button" onclick="fillConsultQuick('차단기가 내려갔는데 다시 올려도 되나요?')" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 shrink-0">차단기 확인</button>
+        <button type="button" onclick="fillConsultQuick('출동 전 대략적인 부품비 범위가 궁금해요.')" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 shrink-0">예상 부품비</button>
+      </div>
+
+      <div id="consult-messages" class="max-h-56 overflow-y-auto space-y-2 rounded-2xl bg-slate-950 border border-slate-800 p-3"></div>
+
+      <form onsubmit="sendConsultMessage(event)" class="flex gap-2">
+        <input id="consult-input" type="text" required placeholder="증상이나 궁금한 점을 입력하세요..." class="flex-1 rounded-xl border border-slate-700 bg-slate-950 text-white px-3.5 py-2.5 text-xs placeholder:text-slate-500" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">전송</button>
+      </form>
+    </div>
+  </div>
 
   <div id="login-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
@@ -270,6 +341,10 @@
       { id: 'r1', category: '배관', area: '주엽동 강선마을', title: '싱크대 배수구 역류 및 냄새', desc: '저녁 설거지 때 물이 천천히 빠져요.', status: '견적 접수중', quotes: 2 },
       { id: 'r2', category: '샷시/창호', area: '대화동 장성마을', title: '베란다 샷시 외풍 및 롤러 뻑뻑함', desc: '바람 불 때 휘파람 소리 나고 문이 잘 안 닫혀요.', status: '견적 접수중', quotes: 1 }
     ];
+    const DEFAULT_POSTS = [
+      { id: 'p1', tag: '결로/단열', author: '강선마을 주민', title: '한파 때 북향 방 창문 결로 줄이는 3분 루틴', body: '가습기 수치는 45% 이하로 두고, 커튼 안쪽 공기 순환만 살짝 열어두면 물방울이 확 줄어요.', likes: 19 },
+      { id: 'p2', tag: '난방/분배기', author: '정현우 마스터', title: '방마다 온도가 다를 때 출동 전 확인 포인트', body: '분배기 유량계 눈금과 구동벨브 표시등이 켜져 있는지 먼저 찍어두시면 현장 점검이 빨라집니다.', likes: 27 }
+    ];
     const ROOM_MAP = {
       bath: { title: '욕실 · 방수 추천', desc: '타일 들뜸·줄눈·누수 방수 기사님 우선 연결', price: '기본 출장비 30,000원부터', cat: '욕실/방수', cats: ['욕실/방수', '배관', '청소'] },
       heating: { title: '난방 · 배관 추천', desc: '난방 분배기·구동벨브·배관 세척 점검 대기', price: '기본 출장비 35,000원부터', cat: '난방/분배기', cats: ['난방/분배기', '배관', '보일러'] },
@@ -291,85 +366,121 @@
 
     let state = loadState();
     let activeTab = 'techs';
+    let communitySubtab = 'community';
     let selectedRoom = 'all';
     let techFilter = '전체';
     let techSearch = '';
     let reqFilter = '전체';
     let pendingLoginRole = 'customer';
+    let consultTech = DEFAULT_TECHS[0];
+    let consultThread = [
+      { from: 'tech', text: '안녕하세요! 출동 전에 증상이나 밸브 잠금 여부를 알려주시면 준비해서 갈게요.' }
+    ];
     let toastTimer = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            techs: parsed.techs || DEFAULT_TECHS,
+            requests: parsed.requests || DEFAULT_REQUESTS,
+            posts: parsed.posts || DEFAULT_POSTS,
+            user: parsed.user || null
+          };
+        }
       } catch (e) {}
-      return { techs: DEFAULT_TECHS, requests: DEFAULT_REQUESTS, user: null };
+      return { techs: DEFAULT_TECHS, requests: DEFAULT_REQUESTS, posts: DEFAULT_POSTS, user: null };
     }
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function switchTab(tab) {
-      activeTab = tab;
-      ['techs', 'requests', 'form', 'settings'].forEach((id) => {
-        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+    function switchCommunitySubtab(sub) {
+      communitySubtab = sub;
+      const isComm = sub === 'community';
+      document.getElementById('community-panel').classList.toggle('hidden', !isComm);
+      document.getElementById('requests-panel').classList.toggle('hidden', isComm);
+      document.getElementById('subtab-community').className = `px-2.5 py-1 rounded-full text-[11px] ${isComm ? 'font-extrabold bg-amber-500 text-slate-950' : 'font-bold bg-slate-900 text-slate-300 border border-slate-800'}`;
+      document.getElementById('subtab-requests').className = `px-2.5 py-1 rounded-full text-[11px] ${!isComm ? 'font-extrabold bg-amber-500 text-slate-950' : 'font-bold bg-slate-900 text-slate-300 border border-slate-800'}`;
+    }
+
+    function submitCommunityPost(e) {
+      e.preventDefault();
+      const post = {
+        id: `p_${Date.now()}`,
+        tag: document.getElementById('post-tag').value,
+        author: state.user ? `${state.user.name} (${state.user.role === 'partner' ? '마스터' : '이웃'})` : '동네 이웃',
+        title: document.getElementById('post-title').value.trim(),
+        body: document.getElementById('post-body').value.trim(),
+        likes: 0
+      };
+      state.posts.unshift(post);
+      saveState();
+      e.target.reset();
+      renderCommunity();
+      showToast('커뮤니티에 팁이 등록됐어요.');
+    }
+
+    function likePost(postId) {
+      const p = state.posts.find((x) => x.id === postId);
+      if (!p) return;
+      p.likes = (p.likes || 0) + 1;
+      saveState();
+      renderCommunity();
+    }
+
+    function renderCommunity() {
+      document.getElementById('community-list').innerHTML = state.posts.map((p) => `
+        <div class="bg-slate-900 rounded-3xl border border-slate-800 p-4 shadow-lg space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">${p.tag}</span>
+            <span class="text-[11px] text-slate-400">${p.author}</span>
+          </div>
+          <h3 class="text-sm font-extrabold text-white">${p.title}</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">${p.body}</p>
+          <div class="pt-1 flex items-center justify-between">
+            <button type="button" onclick="likePost('${p.id}')" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300">도움돼요 ${p.likes || 0}</button>
+            <button type="button" onclick="openConsultModal(state.techs[0])" class="text-[11px] font-extrabold text-slate-400 hover:text-amber-400">기사님께 질문하기 ›</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openConsultModal(tech) {
+      consultTech = tech || DEFAULT_TECHS[0];
+      document.getElementById('consult-tech-title').textContent = `${consultTech.name} 기사님 · 출동 전 상담`;
+      document.getElementById('consult-tech-sub').textContent = `${consultTech.category} · ${consultTech.area} · 기본 출장 ${consultTech.fee.toLocaleString()}원`;
+      renderConsultThread();
+      document.getElementById('consult-modal').classList.remove('hidden');
+    }
+    function closeConsultModal() {
+      document.getElementById('consult-modal').classList.add('hidden');
+    }
+    function fillConsultQuick(text) {
+      document.getElementById('consult-input').value = text;
+      document.getElementById('consult-input').focus();
+    }
+    function sendConsultMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('consult-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      consultThread.push({ from: 'user', text: msg });
+      consultThread.push({
+        from: 'tech',
+        text: `${consultTech.name}입니다. "${msg}" 확인했어요. 현장 사진이나 증상 시점을 남겨주시면 출동 전 예상 안내를 드릴게요.`
       });
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        const on = btn.dataset.tab === tab;
-        btn.className = `nav-btn py-2 rounded-2xl text-xs ${on ? 'font-extrabold text-amber-400 bg-amber-500/10' : 'font-bold text-slate-400'}`;
-      });
+      input.value = '';
+      renderConsultThread();
     }
-
-    function goHome() {
-      selectedRoom = 'all';
-      techFilter = '전체';
-      techSearch = '';
-      const searchInput = document.getElementById('tech-search');
-      if (searchInput) searchInput.value = '';
-      renderRoomUI();
-      renderTechs();
-      switchTab('techs');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function requestFromRoom() {
-      if (selectedRoom !== 'all' && ROOM_MAP[selectedRoom]) {
-        document.getElementById('req-category').value = ROOM_MAP[selectedRoom].cat;
-      }
-      switchTab('form');
-    }
-
-    function renderRoomUI() {
-      document.querySelectorAll('.room-btn').forEach((btn) => {
-        const on = btn.dataset.room === selectedRoom;
-        btn.classList.toggle('ring-2', on);
-        btn.classList.toggle('ring-amber-400', on);
-        btn.classList.toggle('border-amber-400', on);
-      });
-      const resetBtn = document.getElementById('room-reset-btn');
-      const info = ROOM_MAP[selectedRoom];
-      if (!info) {
-        document.getElementById('room-title').textContent = '공간 선택 안내';
-        document.getElementById('room-desc').textContent = '도면에서 공간을 선택하면 추천 출장비가 표시돼요.';
-        document.getElementById('room-price').textContent = '기본 출장비 · 경력 비교 가능';
-        if (resetBtn) resetBtn.classList.add('hidden');
-        return;
-      }
-      document.getElementById('room-title').textContent = info.title;
-      document.getElementById('room-desc').textContent = info.desc;
-      document.getElementById('room-price').textContent = info.price;
-      if (resetBtn) resetBtn.classList.remove('hidden');
-    }
-
-    function setTechSearch(v) {
-      techSearch = String(v || '').trim().toLowerCase();
-      renderTechs();
-    }
-    function setTechFilter(cat) {
-      techFilter = cat;
-      if (cat === '전체') selectedRoom = 'all';
-      renderRoomUI();
-      renderTechs();
+    function renderConsultThread() {
+      document.getElementById('consult-messages').innerHTML = consultThread.map((m) => `
+        <div class="flex ${m.from === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] rounded-2xl px-3 py-2 text-xs ${m.from === 'user' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-100'}">${m.text}</div>
+        </div>
+      `).join('');
     }
 
     function renderTechs() {
@@ -407,7 +518,10 @@
           </div>
           <div class="text-right shrink-0">
             <p class="text-xs font-extrabold text-white">출장 ${t.fee.toLocaleString()}원</p>
-            <button type="button" onclick="quickRequest('${t.category}', '${t.name}')" class="mt-2 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">견적 요청</button>
+            <div class="mt-2 flex flex-col gap-1.5">
+              <button type="button" onclick="quickRequest('${t.category}', '${t.name}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">견적 요청</button>
+              <button type="button" onclick='openConsultModal(${JSON.stringify(t)})' class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold">사전 상담</button>
+            </div>
           </div>
         </div>
       `).join('') : '<div class="bg-slate-900 rounded-3xl border border-slate-800 p-6 text-center text-xs text-slate-400">조건에 맞는 기사님이 없어요.</div>';
@@ -504,12 +618,13 @@
       showToast('로그아웃됐어요.');
     }
     function resetDemoData() {
-      state = { techs: DEFAULT_TECHS, requests: DEFAULT_REQUESTS, user: null };
+      state = { techs: DEFAULT_TECHS, requests: DEFAULT_REQUESTS, posts: DEFAULT_POSTS, user: null };
       selectedRoom = 'all';
       techFilter = '전체';
       saveState();
       renderRoomUI();
       renderTechs();
+      renderCommunity();
       renderRequests();
       renderAccount();
       showToast('오래된 아파트 샘플 데이터로 초기화했어요.');
@@ -541,6 +656,7 @@
 
     renderRoomUI();
     renderTechs();
+    renderCommunity();
     renderRequests();
     renderAccount();
   </script>
